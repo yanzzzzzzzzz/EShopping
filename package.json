@@ -1,0 +1,19 @@
+{
+  "name": "eshopping",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=packages/shared-types && npm run build --workspace=packages/shared-events",
+    "build:order": "npm run build --workspace=apps/order-service",
+    "build:payment": "npm run build --workspace=apps/payment-service",
+    "build:notification": "npm run build --workspace=apps/notification-service",
+    "build:all": "npm run build:shared && npm run build:order && npm run build:payment && npm run build:notification",
+    "db:generate": "npx prisma generate --schema=prisma/schema.prisma",
+    "db:migrate": "npx prisma migrate deploy --schema=prisma/schema.prisma",
+    "db:migrate:dev": "npx prisma migrate dev --schema=prisma/schema.prisma"
+  }
+}
