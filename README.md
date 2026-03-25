@@ -94,6 +94,7 @@ docker-compose up --build
 ```
 
 This starts:
+
 - PostgreSQL (port 5432)
 - Zookeeper + Kafka (port 9092)
 - order-service (port 3001)

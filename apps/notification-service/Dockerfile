@@ -8,6 +8,9 @@ WORKDIR /app
 COPY package.json ./
 COPY tsconfig.base.json ./
 
+# Copy prisma schema
+COPY prisma ./prisma
+
 # Copy shared packages
 COPY packages/shared-types/package.json packages/shared-types/
 COPY packages/shared-types/tsconfig.json packages/shared-types/
@@ -25,12 +28,17 @@ COPY apps/notification-service/src apps/notification-service/src
 # Install deps
 RUN npm install --workspace=packages/shared-types --workspace=packages/shared-events --workspace=apps/notification-service
 
+# Generate Prisma client
+RUN npx prisma generate --schema=prisma/schema.prisma
+
 # Build shared packages first, then service
 RUN npm run build --workspace=packages/shared-types
 RUN npm run build --workspace=packages/shared-events
 RUN npm run build --workspace=apps/notification-service
 
 FROM node:20-alpine
+
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 

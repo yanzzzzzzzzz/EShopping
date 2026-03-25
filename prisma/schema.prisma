@@ -58,3 +58,10 @@ model Payment {
 
   @@map("payments")
 }
+
+model ProcessedEvent {
+  eventId     String   @id @map("event_id")
+  processedAt DateTime @default(now()) @map("processed_at")
+
+  @@map("processed_events")
+}

@@ -17,14 +17,25 @@ export async function initKafkaProducer(): Promise<void> {
 
 export async function publishEvent(event: PlatformEvent): Promise<void> {
   const topic = process.env.KAFKA_TOPIC || PLATFORM_EVENTS_TOPIC;
+  const headers: Record<string, string> = {
+    eventType: event.eventType,
+  };
+  if (event.correlationId) {
+    headers.correlationId = event.correlationId;
+  }
   await producer.send({
     topic,
     messages: [
       {
         key: event.eventId,
         value: JSON.stringify(event),
+        headers,
       },
     ],
   });
-  logger.info(`[Kafka] Published event: ${event.eventType} (${event.eventId})`);
+  logger.info(`[Kafka] Published event: ${event.eventType} (${event.eventId})`, {
+    eventId: event.eventId,
+    eventType: event.eventType,
+    correlationId: event.correlationId,
+  });
 }

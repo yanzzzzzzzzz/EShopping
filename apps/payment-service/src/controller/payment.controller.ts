@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { randomUUID } from 'crypto';
 import { handleProcessPayment } from '../service/payment.service';
 import { logger } from '../utils/logger';
 
@@ -6,6 +7,8 @@ export const paymentRouter = Router();
 
 // POST /api/payments
 paymentRouter.post('/', async (req: Request, res: Response) => {
+  const correlationId = (req.headers['x-correlation-id'] as string) || randomUUID();
+  const log = logger.withContext({ correlationId });
   try {
     const { orderId, result } = req.body;
 
@@ -19,11 +22,12 @@ paymentRouter.post('/', async (req: Request, res: Response) => {
       return;
     }
 
-    const payment = await handleProcessPayment(orderId, result);
-    logger.info(`[Controller] POST /api/payments -> ${payment.id}`);
+    const payment = await handleProcessPayment(orderId, result, correlationId);
+    log.info(`[Controller] POST /api/payments -> ${payment.id}`);
+    res.setHeader('x-correlation-id', correlationId);
     res.status(201).json(payment);
   } catch (err) {
-    logger.error('[Controller] POST /api/payments failed', err);
+    log.error(`[Controller] POST /api/payments failed: ${err}`);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

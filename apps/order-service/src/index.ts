@@ -32,6 +32,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  logger.error('Failed to start order-service', err);
+  logger.error(`Failed to start order-service: ${err}`);
   process.exit(1);
 });

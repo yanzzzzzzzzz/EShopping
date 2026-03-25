@@ -16,15 +16,14 @@ export async function sendSlackMessage(text: string): Promise<void> {
 
   // Validate that the URL points to Slack
   if (!url.hostname.endsWith('slack.com')) {
-    logger.error('[Slack] Invalid webhook URL: must be a slack.com domain');
-    return;
+    throw new Error('Invalid webhook URL: must be a slack.com domain');
   }
 
   const payload = JSON.stringify({ text });
 
   const transport = url.protocol === 'https:' ? https : http;
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const req = transport.request(
       url,
       {
@@ -39,18 +38,17 @@ export async function sendSlackMessage(text: string): Promise<void> {
         res.on('data', (chunk) => (body += chunk));
         res.on('end', () => {
           if (res.statusCode === 200) {
-            logger.info(`[Slack] Message sent successfully`);
+            logger.info('[Slack] Message sent successfully');
+            resolve();
           } else {
-            logger.error(`[Slack] Failed with status ${res.statusCode}: ${body}`);
+            reject(new Error(`Slack API failed with status ${res.statusCode}: ${body}`));
           }
-          resolve();
         });
       },
     );
 
     req.on('error', (err) => {
-      logger.error('[Slack] Request failed', err);
-      resolve(); // Don't crash on Slack failure
+      reject(new Error(`Slack request failed: ${err.message}`));
     });
 
     req.write(payload);

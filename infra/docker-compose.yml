@@ -97,10 +97,13 @@ services:
       - '3003:3003'
     environment:
       PORT: 3003
+      DATABASE_URL: postgresql://eshopping:eshopping123@postgres:5432/eshopping
       KAFKA_BROKERS: kafka:29092
       KAFKA_TOPIC: platform-events
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-https://hooks.slack.com/services/REPLACE_ME}
     depends_on:
+      postgres:
+        condition: service_healthy
       kafka:
         condition: service_healthy
     networks:

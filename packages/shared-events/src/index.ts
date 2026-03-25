@@ -14,7 +14,18 @@ export interface PlatformEvent<T = unknown> {
   eventId: string;
   eventType: EventType;
   occurredAt: string;
+  correlationId?: string;
   payload: T;
+}
+
+// Dead Letter Queue event
+export interface DlqEvent {
+  eventId: string;
+  eventType: string;
+  failedAt: string;
+  retryCount: number;
+  error: string;
+  originalEvent: PlatformEvent;
 }
 
 // Event payloads
@@ -35,14 +46,16 @@ export interface PaymentFailedPayload {
 }
 
 // Factory function to create events
-export function createEvent<T>(eventType: EventType, payload: T): PlatformEvent<T> {
+export function createEvent<T>(eventType: EventType, payload: T, correlationId?: string): PlatformEvent<T> {
   return {
     eventId: randomUUID(),
     eventType,
     occurredAt: new Date().toISOString(),
+    ...(correlationId && { correlationId }),
     payload,
   };
 }
 
-// Kafka topic
+// Kafka topics
 export const PLATFORM_EVENTS_TOPIC = 'platform-events';
+export const PLATFORM_EVENTS_DLQ_TOPIC = 'platform-events-dlq';
