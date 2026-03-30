@@ -2,6 +2,10 @@ import { prisma } from './prisma.client';
 import { logger } from '../utils/logger';
 import { PaymentResult } from '@eshopping/shared-types';
 
+export async function findOrderById(orderId: string) {
+  return prisma.order.findUnique({ where: { id: orderId } });
+}
+
 export async function createPaymentAndUpdateOrder(orderId: string, result: PaymentResult) {
   const paymentStatus = result === 'SUCCESS' ? 'COMPLETED' : 'FAILED';
   const orderStatus = result === 'SUCCESS' ? 'PAID' : 'PAYMENT_FAILED';

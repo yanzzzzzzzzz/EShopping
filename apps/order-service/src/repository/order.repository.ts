@@ -22,7 +22,7 @@ export async function createOrder(input: CreateOrderInput) {
     data: {
       customerName: input.customerName,
       totalAmount: new Prisma.Decimal(totalAmount),
-      status: 'PENDING_PAYMENT',
+      status: 'RESERVATION_PENDING',
       items: {
         create: input.items.map((item) => ({
           productId: item.productId,
@@ -37,6 +37,15 @@ export async function createOrder(input: CreateOrderInput) {
   });
 
   logger.info(`[DB] Order created: ${order.id}`);
+  return order;
+}
+
+export async function updateOrderStatus(orderId: string, status: string) {
+  const order = await prisma.order.update({
+    where: { id: orderId },
+    data: { status: status as any },
+  });
+  logger.info(`[DB] Order ${orderId} status updated to ${status}`);
   return order;
 }
 

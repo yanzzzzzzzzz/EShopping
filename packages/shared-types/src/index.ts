@@ -1,14 +1,24 @@
 // Order Status
 export enum OrderStatus {
+  RESERVATION_PENDING = 'RESERVATION_PENDING',
   PENDING_PAYMENT = 'PENDING_PAYMENT',
+  OUT_OF_STOCK = 'OUT_OF_STOCK',
   PAID = 'PAID',
   PAYMENT_FAILED = 'PAYMENT_FAILED',
+  CANCELLED = 'CANCELLED',
 }
 
 // Payment Status
 export enum PaymentStatus {
   COMPLETED = 'COMPLETED',
   FAILED = 'FAILED',
+}
+
+// Reservation Status
+export enum ReservationStatus {
+  RESERVED = 'RESERVED',
+  CONFIRMED = 'CONFIRMED',
+  RELEASED = 'RELEASED',
 }
 
 // Payment Result (input from API)
@@ -31,6 +41,13 @@ export interface CreateOrderItemDto {
 export interface ProcessPaymentDto {
   orderId: string;
   result: PaymentResult;
+}
+
+// Seed Inventory DTO
+export interface SeedInventoryDto {
+  productId: string;
+  productName: string;
+  totalQuantity: number;
 }
 
 // API Response types
@@ -59,4 +76,14 @@ export interface PaymentResponse {
   status: PaymentStatus;
   processedAt: Date;
   createdAt: Date;
+}
+
+export interface InventoryResponse {
+  id: string;
+  productId: string;
+  productName: string;
+  totalQuantity: number;
+  availableQuantity: number;
+  createdAt: Date;
+  updatedAt: Date;
 }

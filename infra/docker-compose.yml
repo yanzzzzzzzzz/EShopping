@@ -109,6 +109,26 @@ services:
     networks:
       - eshopping-net
 
+  inventory-service:
+    build:
+      context: ..
+      dockerfile: apps/inventory-service/Dockerfile
+    ports:
+      - '3004:3004'
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgresql://eshopping:eshopping123@postgres:5432/eshopping
+      KAFKA_BROKERS: kafka:29092
+      KAFKA_TOPIC: platform-events
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - eshopping-net
+
 volumes:
   pgdata:
 

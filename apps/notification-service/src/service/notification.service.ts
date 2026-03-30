@@ -4,6 +4,8 @@ import {
   OrderCreatedPayload,
   PaymentCompletedPayload,
   PaymentFailedPayload,
+  InventoryReserveFailedPayload,
+  InventoryReleasedPayload,
 } from '@eshopping/shared-events';
 import { sendSlackMessage } from './slack.client';
 import { logger } from '../utils/logger';
@@ -44,6 +46,34 @@ export async function handleEvent(event: PlatformEvent): Promise<void> {
         `• Time: ${event.occurredAt}`;
       await sendSlackMessage(message);
       logger.info(`[Service] Handled payment.failed for order: ${payload.orderId}`);
+      break;
+    }
+
+    case EventTypes.INVENTORY_RESERVE_FAILED: {
+      const payload = event.payload as InventoryReserveFailedPayload;
+      const failedList = payload.failedItems
+        .map((i: { productId: string; requestedQuantity: number; availableQuantity: number }) => `  - ${i.productId}: requested ${i.requestedQuantity}, available ${i.availableQuantity}`)
+        .join('\n');
+      const message =
+        `:warning: *Inventory Reservation Failed*\n` +
+        `• Order ID: \`${payload.orderId}\`\n` +
+        `• Reason: ${payload.reason}\n` +
+        `• Failed Items:\n${failedList}\n` +
+        `• Time: ${event.occurredAt}`;
+      await sendSlackMessage(message);
+      logger.info(`[Service] Handled inventory.reserve_failed for order: ${payload.orderId}`);
+      break;
+    }
+
+    case EventTypes.INVENTORY_RELEASED: {
+      const payload = event.payload as InventoryReleasedPayload;
+      const message =
+        `:recycle: *Inventory Released*\n` +
+        `• Order ID: \`${payload.orderId}\`\n` +
+        `• Status: ${payload.reservationStatus}\n` +
+        `• Time: ${event.occurredAt}`;
+      await sendSlackMessage(message);
+      logger.info(`[Service] Handled inventory.released for order: ${payload.orderId}`);
       break;
     }
 

@@ -9,9 +9,12 @@ datasource db {
 }
 
 enum OrderStatus {
+  RESERVATION_PENDING
   PENDING_PAYMENT
+  OUT_OF_STOCK
   PAID
   PAYMENT_FAILED
+  CANCELLED
 }
 
 enum PaymentStatus {
@@ -19,11 +22,17 @@ enum PaymentStatus {
   FAILED
 }
 
+enum ReservationStatus {
+  RESERVED
+  CONFIRMED
+  RELEASED
+}
+
 model Order {
   id            String      @id @default(uuid())
   customerName  String      @map("customer_name")
   totalAmount   Decimal     @map("total_amount") @db.Decimal(12, 2)
-  status        OrderStatus @default(PENDING_PAYMENT)
+  status        OrderStatus @default(RESERVATION_PENDING)
   createdAt     DateTime    @default(now()) @map("created_at")
   updatedAt     DateTime    @updatedAt @map("updated_at")
 
@@ -64,4 +73,30 @@ model ProcessedEvent {
   processedAt DateTime @default(now()) @map("processed_at")
 
   @@map("processed_events")
+}
+
+model Inventory {
+  id                String   @id @default(uuid())
+  productId         String   @unique @map("product_id")
+  productName       String   @map("product_name")
+  totalQuantity     Int      @map("total_quantity")
+  availableQuantity Int      @map("available_quantity")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("inventories")
+}
+
+model InventoryReservation {
+  id        String            @id @default(uuid())
+  orderId   String            @map("order_id")
+  productId String            @map("product_id")
+  quantity  Int
+  status    ReservationStatus @default(RESERVED)
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("inventory_reservations")
 }

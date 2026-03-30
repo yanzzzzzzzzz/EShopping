@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { randomUUID } from 'crypto';
-import { handleProcessPayment } from '../service/payment.service';
+import { handleProcessPayment, PaymentValidationError } from '../service/payment.service';
 import { logger } from '../utils/logger';
 
 export const paymentRouter = Router();
@@ -27,6 +27,11 @@ paymentRouter.post('/', async (req: Request, res: Response) => {
     res.setHeader('x-correlation-id', correlationId);
     res.status(201).json(payment);
   } catch (err) {
+    if (err instanceof PaymentValidationError) {
+      log.warn(`[Controller] POST /api/payments validation failed: ${err.message}`);
+      res.status(err.statusCode).json({ error: err.message });
+      return;
+    }
     log.error(`[Controller] POST /api/payments failed: ${err}`);
     res.status(500).json({ error: 'Internal server error' });
   }
