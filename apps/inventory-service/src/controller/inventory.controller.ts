@@ -1,8 +1,20 @@
 import { Router, Request, Response } from 'express';
-import { seedInventory, findInventoryByProductId } from '../repository/inventory.repository';
+import { seedInventory, findInventoryByProductId, findAllInventory } from '../repository/inventory.repository';
 import { logger } from '../utils/logger';
 
 export const inventoryRouter = Router();
+
+// GET /api/inventory
+inventoryRouter.get('/', async (req: Request, res: Response) => {
+  try {
+    const inventories = await findAllInventory();
+    logger.info(`[Controller] GET /api/inventory -> ${inventories.length} items`);
+    res.json(inventories);
+  } catch (err) {
+    logger.error(`[Controller] GET /api/inventory failed: ${err}`);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // POST /api/inventory/seed
 inventoryRouter.post('/seed', async (req: Request, res: Response) => {

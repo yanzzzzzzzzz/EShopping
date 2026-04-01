@@ -129,6 +129,23 @@ services:
     networks:
       - eshopping-net
 
+  frontend:
+    build:
+      context: ..
+      dockerfile: apps/frontend/Dockerfile
+    ports:
+      - '8080:80'
+    depends_on:
+      order-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+      inventory-service:
+        condition: service_started
+    restart: on-failure
+    networks:
+      - eshopping-net
+
 volumes:
   pgdata:
 

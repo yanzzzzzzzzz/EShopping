@@ -12,6 +12,7 @@
     "build:payment": "npm run build --workspace=apps/payment-service",
     "build:notification": "npm run build --workspace=apps/notification-service",
     "build:inventory": "npm run build --workspace=apps/inventory-service",
+    "build:frontend": "npm run build --workspace=apps/frontend",
     "build:all": "npm run build:shared && npm run build:order && npm run build:payment && npm run build:notification && npm run build:inventory",
     "db:generate": "npx prisma generate --schema=prisma/schema.prisma",
     "db:migrate": "npx prisma migrate deploy --schema=prisma/schema.prisma",

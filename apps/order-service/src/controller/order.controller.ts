@@ -1,9 +1,21 @@
 import { Router, Request, Response } from 'express';
 import { randomUUID } from 'crypto';
-import { handleCreateOrder, handleGetOrder } from '../service/order.service';
+import { handleCreateOrder, handleGetOrder, handleGetOrders } from '../service/order.service';
 import { logger } from '../utils/logger';
 
 export const orderRouter = Router();
+
+// GET /api/orders
+orderRouter.get('/', async (req: Request, res: Response) => {
+  try {
+    const orders = await handleGetOrders();
+    logger.info(`[Controller] GET /api/orders -> ${orders.length} orders`);
+    res.json(orders);
+  } catch (err) {
+    logger.error(`[Controller] GET /api/orders failed: ${err}`);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
 // POST /api/orders
 orderRouter.post('/', async (req: Request, res: Response) => {

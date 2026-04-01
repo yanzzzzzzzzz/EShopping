@@ -63,3 +63,12 @@ export async function findOrderById(orderId: string) {
 
   return order;
 }
+
+export async function findAllOrders() {
+  const orders = await prisma.order.findMany({
+    include: { items: true, payments: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  logger.info(`[DB] Found ${orders.length} orders`);
+  return orders;
+}

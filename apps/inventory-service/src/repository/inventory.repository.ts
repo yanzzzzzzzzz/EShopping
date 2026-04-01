@@ -30,6 +30,14 @@ export async function findInventoryByProductId(productId: string) {
   return prisma.inventory.findUnique({ where: { productId } });
 }
 
+export async function findAllInventory() {
+  const inventories = await prisma.inventory.findMany({
+    orderBy: { updatedAt: 'desc' },
+  });
+  logger.info(`[DB] Found ${inventories.length} inventory items`);
+  return inventories;
+}
+
 export interface ReservationItem {
   productId: string;
   quantity: number;
